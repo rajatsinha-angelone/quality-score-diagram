@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quality Score Model Lifecycle Flow Diagram</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: white;
+        }
+        .mermaid {
+            background: white;
+            padding: 20px;
+        }
+        .download-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .download-btn:hover {
+            background: #005a9e;
+        }
+    </style>
+</head>
+<body>
+    <button class="download-btn" onclick="downloadDiagram()">Download as PNG</button>
+    <h1>Quality Score Model - Complete Lifecycle Flow Diagram</h1>
+    
+    <div class="mermaid">
+flowchart TD
+    Start([Start: Business Need<br/>Predict User Quality Scores<br/>for SMS Targeting]) --> Train1[PHASE 1: Initial Model Training<br/>Feb-Mar 2025]
+    
+    Train1 --> Train1Details[Training Details:<br/>- Period: Feb 1 - Mar 31, 2025<br/>- Users: 545,647 pairs<br/>- Model: XGBoost Regression + Classification<br/>- Day 7 Features: 10 dimensional features<br/>- Engineered Features: 39 features from Day 7]
+    
+    Train1Details --> Day7Features[Day 7 Dimensional Features:<br/>1. dim_engagement_quality_day_7<br/>2. dim_investment_sophistication_day_7<br/>3. dim_app_research_efficiency_day_7<br/>4. dim_product_exploration_day_7<br/>5. dim_trading_communication_day_7<br/>6. dim_banking_integration_day_7<br/>7. dim_insurance_adoption_day_7<br/>8. dim_lending_activity_day_7<br/>9. dim_order_activity_day_7<br/>10. dim_funds_added_day_7]
+    
+    Day7Features --> FeatureEng[Feature Engineering:<br/>- 8 base features to 39 engineered<br/>- Composite Scores: 3 features<br/>- Interaction Features: 5 features<br/>- Ratio Features: 3 features<br/>- Activity Statistics: multiple features]
+    
+    FeatureEng --> BaselineMetrics[Baseline Performance Metrics]
+    
+    BaselineMetrics --> FNOBase[FNO Baseline:<br/>- Early: Acc=0.302, Acc+/-1=0.767<br/>- Late: Acc=0.374, Acc+/-1=0.593]
+    
+    BaselineMetrics --> CASHBase[CASH Baseline:<br/>- Early: Acc=0.332, Acc+/-1=0.782<br/>- Late: Acc=0.546, Acc+/-1=0.667]
+    
+    FNOBase --> Deploy1[PHASE 2: Production Deployment<br/>Feb-Mar Models to Production]
+    CASHBase --> Deploy1
+    
+    Deploy1 --> Deploy1Details[Deployment Setup:<br/>- Table: unified_models_feb_mar<br/>- Output: quality_score_predictions_prod<br/>- Users: 3+ million SMS-permitted<br/>- Refresh: Daily new + Monthly existing]
+    
+    Deploy1Details --> Monitor1[PHASE 3: Monthly Monitoring<br/>Feb 2025 to Sep 2025<br/>8 Months of Tracking]
+    
+    Monitor1 --> MonitorDetails[Monitoring Metrics:<br/>- Early Activators Accuracy<br/>- Late Activators Accuracy<br/>- Acc+/-1, Class MAE<br/>- Spearman Correlation]
+    
+    MonitorDetails --> Month1[Feb-Mar: Baseline OK<br/>Performance Stable]
+    Month1 --> Month2[April: FNO Degrading<br/>Early Acc+/-1: 0.767 to 0.634<br/>CASH Stable OK]
+    
+    Month2 --> Month3[May: FNO Degrading<br/>Early Acc+/-1: 0.767 to 0.566<br/>CASH Stable OK]
+    
+    Month3 --> Month4[June: Critical Drift<br/>FNO: Early Acc+/-1: 0.502 -34.5%<br/>CASH: Late Acc: 0.126 -76.9%]
+    
+    Month4 --> Month5[July-Sep: Drift Continues<br/>Performance Degraded<br/>Retraining Required]
+    
+    Month5 --> DriftDetect[PHASE 4: Automated Drift Detection<br/>Nov 2025]
+    
+    DriftDetect --> DriftDetails[Drift Analysis Results:<br/><br/>FNO Drift:<br/>- Early Acc+/-1: -20.1% drop<br/>- Late Acc: -12.1% drop<br/>- Class MAE: +43.2% increase<br/><br/>CASH Drift:<br/>- Early Acc: -13.6% drop<br/>- Early Acc+/-1: -29.7% drop<br/>- Late Acc: -42.0% drop<br/>- Class MAE: +68.0% increase]
+    
+    DriftDetails --> RetrainTrigger[Retraining Triggered OK<br/>Multiple thresholds exceeded<br/>Instrument-level retraining policy]
+    
+    RetrainTrigger --> Retrain1[PHASE 5: Model Retraining<br/>Aug-Oct 2025 Data]
+    
+    Retrain1 --> RetrainDetails[Retraining Configuration:<br/>- Period: Aug 1 - Oct 31, 2025<br/>- Duration: 3 months<br/>- Users: ~1.1M pairs<br/>- Same architecture & features]
+    
+    RetrainDetails --> Train2[Training Execution:<br/>- XGBoost Regression<br/>- XGBoost Ordinal Classification<br/>- Feature Engineering<br/>- Hyperparameter Tuning]
+    
+    Train2 --> Validate1[PHASE 6: Model Validation<br/>Test Set Performance]
+    
+    Validate1 --> FNOVal[FNO Validation Results:<br/>- MAE: 4.591<br/>- Spearman: 0.274<br/>- Early Acc+/-1: 0.634<br/>- Late Acc: 0.442 +18.2%]
+    
+    Validate1 --> CASHVal[CASH Validation Results:<br/>- MAE: 1.990<br/>- Spearman: 0.481<br/>- Early Acc: 0.358 +7.8%<br/>- Late Acc: 0.746 +36.6%]
+    
+    FNOVal --> Compare1[Compare with Baseline]
+    CASHVal --> Compare1
+    
+    Compare1 --> CompareDetails[Performance Comparison:<br/><br/>FNO Improvements:<br/>- Late Acc: +18.2%<br/>- Late Acc+/-1: +14.7%<br/>- Early Acc+/-1: -17.3%<br/><br/>CASH Improvements:<br/>- Late Acc: +36.6%<br/>- Late Acc+/-1: +29.5%<br/>- Class MAE: -54.6%]
+    
+    CompareDetails --> Decision1{Deployment Decision}
+    
+    Decision1 -->|CASH| DeployCASH[Deploy CASH Model OK<br/>Significant improvements<br/>Aug-Oct model to production]
+    
+    Decision1 -->|FNO| Shadow1[PHASE 7: Shadow Deployment<br/>FNO Model Validation]
+    
+    DeployCASH --> Shadow1
+    
+    Shadow1 --> ShadowDetails[Shadow Deployment Setup:<br/>- Old Model: Feb-Mar<br/>- New Model: Aug-Oct<br/>- Test Period: Last 30 days<br/>- Side-by-side comparison]
+    
+    ShadowDetails --> ShadowResults[Shadow Deployment Results:<br/><br/>Overall Improvements:<br/>- MAE: 43.054 to 9.873 -77.1%<br/>- Spearman: 0.228 to 0.295 +29.4%<br/><br/>Cohort Improvements:<br/>- Early Acc: +23.2%<br/>- Early Acc+/-1: +3.6%<br/>- Late Acc: +38.2%<br/>- Late Acc+/-1: -20.6%]
+    
+    ShadowResults --> ShadowDecision{Shadow Validation}
+    
+    ShadowDecision -->|Approved| DeployFNO[Deploy FNO Model OK<br/>Overall improvements outweigh<br/>Late Activators trade-off]
+    
+    ShadowDecision -->|Rejected| KeepOld[Keep Old FNO Model]
+    
+    DeployFNO --> Deploy2[PHASE 8: Full Production Deployment<br/>Both Models Updated]
+    
+    Deploy2 --> Deploy2Details[Final Production Configuration:<br/>- FNO: Aug-Oct model OK<br/>- CASH: Aug-Oct model OK<br/>- Table: unified_models_aug_oct<br/>- All users reprocessed]
+    
+    Deploy2Details --> Monitor2[PHASE 9: Production Monitoring<br/>Nov 2025 - Ongoing]
+    
+    Monitor2 --> ProdMetrics[Production Metrics:<br/><br/>FNO Production:<br/>- MAE: 11.98<br/>- Spearman: 0.448<br/>- Accuracy: 0.953<br/>- Early Acc+/-1: 0.637<br/>- Late Acc: 0.341<br/><br/>CASH Production:<br/>- MAE: 4.35<br/>- Spearman: 0.598<br/>- Accuracy: 0.862<br/>- Early Acc+/-1: 0.738<br/>- Late Acc: 0.561]
+    
+    ProdMetrics --> Ongoing[Ongoing Monitoring:<br/>- Daily drift detection<br/>- Monthly health metrics<br/>- Automated retraining triggers<br/>- Baseline updates]
+    
+    Ongoing --> End([Continuous Improvement Loop])
+    
+    style Train1 fill:#e1f5ff
+    style Day7Features fill:#fff9e1
+    style FeatureEng fill:#fff9e1
+    style Deploy1 fill:#fff4e1
+    style Monitor1 fill:#f0f0f0
+    style DriftDetect fill:#ffe1e1
+    style Retrain1 fill:#e1ffe1
+    style Validate1 fill:#fff4e1
+    style Shadow1 fill:#e1f5ff
+    style Deploy2 fill:#e1ffe1
+    style Monitor2 fill:#f0f0f0
+    style End fill:#e1ffe1
+    </div>
+
+    <script>
+        function downloadDiagram() {
+            // Simple screenshot method
+            alert('To download:\n1. Take a screenshot (Cmd+Shift+4 on Mac, Win+Shift+S on Windows)\n2. Or right-click on the diagram and select "Inspect"\n3. Then use browser extensions like "Full Page Screen Capture"');
+        }
+    </script>
+</body>
+</html>
+
